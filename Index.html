@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Meal Plan"/>
+  <title>Meal Plan — Fat Loss & Muscle</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, 'Inter', sans-serif; background: #0F0F0F; color: #fff; min-height: 100vh; padding: 24px 16px 48px; }
+
+    /* HEADER */
+    .header { text-align: center; margin-bottom: 24px; }
+    .header-label { font-size: 11px; letter-spacing: 0.15em; color: #555; text-transform: uppercase; margin-bottom: 8px; }
+    .header h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .header p { color: #888; font-size: 13px; margin-top: 5px; }
+
+    /* MACRO DASHBOARD */
+    .macro-dash { background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 16px; padding: 16px; margin: 0 auto 20px; max-width: 600px; }
+    .macro-dash-title { font-size: 11px; letter-spacing: 0.12em; color: #555; text-transform: uppercase; margin-bottom: 14px; text-align: center; }
+    .macro-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .macro-box { background: #222; border-radius: 12px; padding: 10px 8px; text-align: center; border: 2px solid transparent; transition: border-color 0.2s; }
+    .macro-box.calories { border-color: #F97316; }
+    .macro-val { font-size: 20px; font-weight: 800; }
+    .macro-val.calories { color: #F97316; }
+    .macro-val.protein { color: #3B82F6; }
+    .macro-val.carbs { color: #22C55E; }
+    .macro-val.fat { color: #EAB308; }
+    .macro-lbl { font-size: 10px; color: #555; margin-top: 3px; }
+    .macro-unit { font-size: 9px; color: #444; }
+
+    /* PROGRESS BARS */
+    .progress-section { display: flex; flex-direction: column; gap: 6px; }
+    .progress-row { display: flex; align-items: center; gap: 8px; }
+    .progress-label { font-size: 10px; color: #666; width: 60px; flex-shrink: 0; }
+    .progress-bar-bg { flex: 1; background: #2A2A2A; border-radius: 20px; height: 6px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; border-radius: 20px; transition: width 0.4s ease; }
+    .progress-val { font-size: 10px; font-weight: 700; width: 36px; text-align: right; flex-shrink: 0; }
+
+    /* MEALS */
+    .meals { max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .meal-card { background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 16px; overflow: hidden; transition: border-color 0.2s; }
+    .meal-card.open { border-color: var(--meal-color-alpha); }
+    .meal-header { width: 100%; background: none; border: none; padding: 14px 18px; cursor: pointer; display: flex; align-items: center; gap: 12px; text-align: left; }
+    .meal-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; background: var(--meal-color-bg); border: 1px solid var(--meal-color-border); }
+    .meal-info { flex: 1; }
+    .meal-title { font-weight: 700; font-size: 14px; color: #fff; }
+    .meal-time { font-size: 12px; color: #666; margin-top: 2px; }
+    .meal-macros { text-align: right; flex-shrink: 0; }
+    .meal-cal { font-size: 14px; font-weight: 700; color: var(--meal-color); }
+    .meal-prot { font-size: 11px; color: #555; margin-top: 2px; }
+    .meal-arrow { margin-left: 6px; color: #444; font-size: 16px; transition: transform 0.2s; flex-shrink: 0; }
+    .meal-card.open .meal-arrow { transform: rotate(180deg); }
+    .meal-body { display: none; padding: 0 18px 18px; }
+    .meal-card.open .meal-body { display: block; }
+    .divider { height: 1px; background: #2A2A2A; margin-bottom: 14px; }
+    .section-label { font-size: 10px; letter-spacing: 0.12em; color: #555; text-transform: uppercase; margin-bottom: 8px; }
+    .ingredient-row { display: flex; justify-content: space-between; align-items: center; background: #222; border-radius: 10px; padding: 9px 12px; margin-bottom: 6px; }
+    .ingredient-name { color: #ccc; font-size: 13px; }
+    .ingredient-amount { font-weight: 700; font-size: 13px; color: var(--meal-color); background: var(--meal-color-bg); padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+    .step-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+    .step-num { width: 20px; height: 20px; border-radius: 50%; background: var(--meal-color-bg); color: var(--meal-color); font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .step-text { color: #aaa; font-size: 12px; line-height: 1.5; }
+    .supp-row { background: #1E1E2E; border: 1px solid #2A2A3E; border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+    .supp-name { color: #a78bfa; font-size: 12px; }
+    .supp-amount { color: #6b7280; font-size: 11px; }
+
+    /* SELECTOR */
+    .selector-section { margin-bottom: 14px; }
+    .selector-title { font-size: 10px; letter-spacing: 0.12em; color: #555; text-transform: uppercase; margin-bottom: 8px; }
+    .selector-options { display: flex; flex-direction: column; gap: 6px; }
+    .selector-option { display: flex; align-items: center; justify-content: space-between; background: #222; border: 2px solid #333; border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: all 0.15s; }
+    .selector-option.selected { border-color: var(--meal-color); background: var(--meal-color-bg); }
+    .selector-option-left { display: flex; align-items: center; gap: 10px; }
+    .selector-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #555; flex-shrink: 0; transition: all 0.15s; }
+    .selector-option.selected .selector-dot { background: var(--meal-color); border-color: var(--meal-color); }
+    .selector-option-name { font-size: 12px; color: #ccc; font-weight: 600; }
+    .selector-option.selected .selector-option-name { color: #fff; }
+    .selector-option-macros { font-size: 10px; color: #555; margin-top: 2px; }
+    .selector-option.selected .selector-option-macros { color: #aaa; }
+    .selector-option-cal { font-size: 13px; font-weight: 800; color: #555; }
+    .selector-option.selected .selector-option-cal { color: var(--meal-color); }
+
+    /* MEAL MACRO SUMMARY */
+    .meal-macro-row { display: flex; gap: 6px; margin-bottom: 14px; }
+    .meal-macro-pill { flex: 1; background: #222; border-radius: 8px; padding: 6px 4px; text-align: center; }
+    .meal-macro-pill-val { font-size: 14px; font-weight: 800; }
+    .meal-macro-pill-lbl { font-size: 9px; color: #555; margin-top: 1px; }
+
+    /* SWAPS */
+    .swaps { margin-bottom: 14px; }
+    .swaps-title { font-size: 10px; letter-spacing: 0.12em; color: #555; text-transform: uppercase; margin-bottom: 8px; }
+    .swaps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .swap-item { background: #1A2A1A; border: 1px solid #2A3E2A; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+    .swap-name { color: #86efac; font-size: 12px; font-weight: 600; }
+    .swap-amount { color: #4ade80; font-size: 13px; font-weight: 800; }
+    .swap-note { color: #555; font-size: 10px; }
+    .footer { text-align: center; margin-top: 28px; color: #333; font-size: 11px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-label">Plan Nutrition</div>
+    <h1>Fat Loss & Muscle Build</h1>
+    <p>250 lbs → 225 lbs · 4 mois · ~2,200 cal/jour</p>
+  </div>
+
+  <!-- MACRO DASHBOARD -->
+  <div class="macro-dash" style="max-width:600px;">
+    <div class="macro-dash-title">📊 Macros du Jour — Temps Réel</div>
+    <div class="macro-grid">
+      <div class="macro-box calories">
+        <div class="macro-val calories" id="dash-cal">0</div>
+        <div class="macro-lbl">Calories</div>
+        <div class="macro-unit">kcal</div>
+      </div>
+      <div class="macro-box">
+        <div class="macro-val protein" id="dash-prot">0g</div>
+        <div class="macro-lbl">Protéines</div>
+        <div class="macro-unit">/ 230g cible</div>
+      </div>
+      <div class="macro-box">
+        <div class="macro-val carbs" id="dash-carbs">0g</div>
+        <div class="macro-lbl">Glucides</div>
+        <div class="macro-unit">/ 170g cible</div>
+      </div>
+      <div class="macro-box">
+        <div class="macro-val fat" id="dash-fat">0g</div>
+        <div class="macro-lbl">Gras</div>
+        <div class="macro-unit">/ 65g cible</div>
+      </div>
+    </div>
+    <div class="progress-section">
+      <div class="progress-row">
+        <span class="progress-label" style="color:#F97316;">Calories</span>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="bar-cal" style="background:#F97316;width:0%;"></div></div>
+        <span class="progress-val" style="color:#F97316;" id="pct-cal">0%</span>
+      </div>
+      <div class="progress-row">
+        <span class="progress-label" style="color:#3B82F6;">Protéines</span>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="bar-prot" style="background:#3B82F6;width:0%;"></div></div>
+        <span class="progress-val" style="color:#3B82F6;" id="pct-prot">0%</span>
+      </div>
+      <div class="progress-row">
+        <span class="progress-label" style="color:#22C55E;">Glucides</span>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="bar-carbs" style="background:#22C55E;width:0%;"></div></div>
+        <span class="progress-val" style="color:#22C55E;" id="pct-carbs">0%</span>
+      </div>
+      <div class="progress-row">
+        <span class="progress-label" style="color:#EAB308;">Gras</span>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="bar-fat" style="background:#EAB308;width:0%;"></div></div>
+        <span class="progress-val" style="color:#EAB308;" id="pct-fat">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="meals">
+
+    <!-- MEAL 1 -->
+    <div class="meal-card" style="--meal-color:#F97316;--meal-color-bg:#F9731622;--meal-color-border:#F9731644;--meal-color-alpha:#F9731655;" onclick="toggle(this)">
+      <div class="meal-header">
+        <div class="meal-icon">🌅</div>
+        <div class="meal-info">
+          <div class="meal-title">Meal 1 — Breakfast</div>
+          <div class="meal-time">7h00</div>
+        </div>
+        <div class="meal-macros">
+          <div class="meal-cal" id="m1-cal-display">~420 kcal</div>
+          <div class="meal-prot" id="m1-prot-display">42g prot</div>
+        </div>
+        <div class="meal-arrow">▾</div>
+      </div>
+      <div class="meal-body">
+        <div class="divider"></div>
+        <!-- Meal macro pills -->
+        <div class="meal-macro-row">
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#F97316;" id="m1-p-cal">420</div><div class="meal-macro-pill-lbl">kcal</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#3B82F6;" id="m1-p-prot">42g</div><div class="meal-macro-pill-lbl">protéines</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#22C55E;" id="m1-p-carbs">38g</div><div class="meal-macro-pill-lbl">glucides</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#EAB308;" id="m1-p-fat">10g</div><div class="meal-macro-pill-lbl">gras</div></div>
+        </div>
+
+        <div class="section-label">Ingrédients fixes</div>
+        <div class="ingredients">
+          <div class="ingredient-row"><span class="ingredient-name">Whole egg</span><span class="ingredient-amount">1 unité</span></div>
+          <div class="ingredient-row"><span class="ingredient-name">Egg whites</span><span class="ingredient-amount">120g</span></div>
+          <div class="ingredient-row"><span class="ingredient-name">Cottage cheese 2%</span><span class="ingredient-amount">60g</span></div>
+          <div class="ingredient-row"><span class="ingredient-name">Blueberries</span><span class="ingredient-amount">75g</span></div>
+        </div>
+
+        <!-- GLUCIDE SELECTOR M1 -->
+        <div class="selector-section">
+          <div class="selector-title">🌾 Choisis ta source de glucides</div>
+          <div class="selector-options" id="sel-m1-carb">
+            <div class="selector-option selected" onclick="selectOption('m1','carb',0,this)" data-cal="210" data-prot="7" data-carbs="36" data-fat="3">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Oatmeal Kirkland sec</div><div class="selector-option-macros">60g · 36g glucides · 7g prot</div></div></div>
+              <div class="selector-option-cal">210 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m1','carb',1,this)" data-cal="185" data-prot="4" data-carbs="34" data-fat="1">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Crème de blé cuite</div><div class="selector-option-macros">180g · 34g glucides · 4g prot</div></div></div>
+              <div class="selector-option-cal">185 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m1','carb',2,this)" data-cal="175" data-prot="7" data-carbs="35" data-fat="2">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">½ Bagel blé entier</div><div class="selector-option-macros">37g · 35g glucides · 7g prot</div></div></div>
+              <div class="selector-option-cal">175 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m1','carb',3,this)" data-cal="160" data-prot="7" data-carbs="30" data-fat="2">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">2 tranches pain blé entier</div><div class="selector-option-macros">70g · 30g glucides · 7g prot</div></div></div>
+              <div class="selector-option-cal">160 cal</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps">
+          <div class="section-label">Préparation</div>
+          <div class="step-row"><div class="step-num">1</div><div class="step-text">Scramble le whole egg + egg whites dans une poêle antiadhésive. Ajouter le cottage cheese en fin de cuisson pour une texture crémeuse.</div></div>
+          <div class="step-row"><div class="step-num">2</div><div class="step-text">Cuire l'oatmeal avec de l'eau, top avec les blueberries. Ou prépare ton alternative choisie.</div></div>
+          <div class="step-row"><div class="step-num">3</div><div class="step-text">Café noir recommandé ☕</div></div>
+        </div>
+        <div class="supplements">
+          <div class="section-label">💊 Suppléments</div>
+          <div class="supp-row"><span class="supp-name">💊 Oméga-3 Kirkland 1200mg</span><span class="supp-amount">2 capsules</span></div>
+          <div class="supp-row"><span class="supp-name">💊 Jamieson Multi</span><span class="supp-amount">1 capsule</span></div>
+          <div class="supp-row"><span class="supp-name">💊 Vitamine C+D3 Webber</span><span class="supp-amount">1 comprimé</span></div>
+          <div class="supp-row"><span class="supp-name">💊 Maca for Men Webber</span><span class="supp-amount">1 capsule</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEAL 2 -->
+    <div class="meal-card" style="--meal-color:#EAB308;--meal-color-bg:#EAB30822;--meal-color-border:#EAB30844;--meal-color-alpha:#EAB30855;" onclick="toggle(this)">
+      <div class="meal-header">
+        <div class="meal-icon">⚡</div>
+        <div class="meal-info">
+          <div class="meal-title">Meal 2 — Pre-Workout</div>
+          <div class="meal-time">11h00</div>
+        </div>
+        <div class="meal-macros">
+          <div class="meal-cal" id="m2-cal-display">~330 kcal</div>
+          <div class="meal-prot" id="m2-prot-display">40g prot</div>
+        </div>
+        <div class="meal-arrow">▾</div>
+      </div>
+      <div class="meal-body">
+        <div class="divider"></div>
+        <div class="meal-macro-row">
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#EAB308;" id="m2-p-cal">330</div><div class="meal-macro-pill-lbl">kcal</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#3B82F6;" id="m2-p-prot">40g</div><div class="meal-macro-pill-lbl">protéines</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#22C55E;" id="m2-p-carbs">28g</div><div class="meal-macro-pill-lbl">glucides</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#EAB308;" id="m2-p-fat">5g</div><div class="meal-macro-pill-lbl">gras</div></div>
+        </div>
+        <div class="section-label">Ingrédients fixes</div>
+        <div class="ingredients">
+          <div class="ingredient-row"><span class="ingredient-name">Greek yogurt 2% plain</span><span class="ingredient-amount">245g</span></div>
+          <div class="ingredient-row"><span class="ingredient-name">Whey Isolate Diesel (1 scoop)</span><span class="ingredient-amount">30g</span></div>
+          <div class="ingredient-row"><span class="ingredient-name">Banana small</span><span class="ingredient-amount">80g</span></div>
+          <div class="ingredient-row"><span class="ingredient-name">Créatine monohydrate</span><span class="ingredient-amount">5g</span></div>
+        </div>
+        <div class="steps">
+          <div class="section-label">Préparation</div>
+          <div class="step-row"><div class="step-num">1</div><div class="step-text">Mix le whey + créatine dans le Greek yogurt ou en shake avec eau.</div></div>
+          <div class="step-row"><div class="step-num">2</div><div class="step-text">Manger la banana sur le côté. À prendre 30-45 min avant l'entraînement.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEAL 3 -->
+    <div class="meal-card" style="--meal-color:#22C55E;--meal-color-bg:#22C55E22;--meal-color-border:#22C55E44;--meal-color-alpha:#22C55E55;" onclick="toggle(this)">
+      <div class="meal-header">
+        <div class="meal-icon">🍗</div>
+        <div class="meal-info">
+          <div class="meal-title">Meal 3 — Lunch</div>
+          <div class="meal-time">13h00</div>
+        </div>
+        <div class="meal-macros">
+          <div class="meal-cal" id="m3-cal-display">~520 kcal</div>
+          <div class="meal-prot" id="m3-prot-display">50g prot</div>
+        </div>
+        <div class="meal-arrow">▾</div>
+      </div>
+      <div class="meal-body">
+        <div class="divider"></div>
+        <div class="meal-macro-row">
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#22C55E;" id="m3-p-cal">520</div><div class="meal-macro-pill-lbl">kcal</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#3B82F6;" id="m3-p-prot">50g</div><div class="meal-macro-pill-lbl">protéines</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#22C55E;" id="m3-p-carbs">38g</div><div class="meal-macro-pill-lbl">glucides</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#EAB308;" id="m3-p-fat">14g</div><div class="meal-macro-pill-lbl">gras</div></div>
+        </div>
+
+        <div class="section-label">Ingrédients fixes</div>
+        <div class="ingredients">
+          <div class="ingredient-row"><span class="ingredient-name">Mixed veggies (broccoli, peppers, spinach)</span><span class="ingredient-amount">150g</span></div>
+          <div class="ingredient-row"><span class="ingredient-name">Olive oil</span><span class="ingredient-amount">14g</span></div>
+        </div>
+
+        <!-- PROTEIN SELECTOR M3 -->
+        <div class="selector-section">
+          <div class="selector-title">🥩 Choisis ta protéine</div>
+          <div class="selector-options" id="sel-m3-prot">
+            <div class="selector-option selected" onclick="selectOption('m3','prot',0,this)" data-cal="220" data-prot="46" data-carbs="0" data-fat="5">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Chicken breast</div><div class="selector-option-macros">200g · 46g prot · 0g glucides</div></div></div>
+              <div class="selector-option-cal">220 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m3','prot',1,this)" data-cal="250" data-prot="42" data-carbs="0" data-fat="10">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Lean ground turkey</div><div class="selector-option-macros">200g · 42g prot · 10g gras</div></div></div>
+              <div class="selector-option-cal">250 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m3','prot',2,this)" data-cal="240" data-prot="40" data-carbs="0" data-fat="11">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Lean ground beef 90%</div><div class="selector-option-macros">200g · 40g prot · 11g gras</div></div></div>
+              <div class="selector-option-cal">240 cal</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARB SELECTOR M3 -->
+        <div class="selector-section">
+          <div class="selector-title">🌾 Choisis ta source de glucides</div>
+          <div class="selector-options" id="sel-m3-carb">
+            <div class="selector-option selected" onclick="selectOption('m3','carb',0,this)" data-cal="145" data-prot="3" data-carbs="32" data-fat="0">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Riz blanc cuit</div><div class="selector-option-macros">130g · 32g glucides</div></div></div>
+              <div class="selector-option-cal">145 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m3','carb',1,this)" data-cal="118" data-prot="2" data-carbs="28" data-fat="0">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Patate douce cuite</div><div class="selector-option-macros">130g · 28g glucides</div></div></div>
+              <div class="selector-option-cal">118 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m3','carb',2,this)" data-cal="148" data-prot="2" data-carbs="30" data-fat="0">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Nouilles de riz cuites</div><div class="selector-option-macros">135g · 30g glucides</div></div></div>
+              <div class="selector-option-cal">148 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m3','carb',3,this)" data-cal="150" data-prot="5" data-carbs="27" data-fat="1">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Couscous cuit</div><div class="selector-option-macros">120g · 27g glucides</div></div></div>
+              <div class="selector-option-cal">150 cal</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps">
+          <div class="section-label">Préparation</div>
+          <div class="step-row"><div class="step-num">1</div><div class="step-text">Grill ou pan-cook ta protéine choisie avec sel, poivre, paprika, ail.</div></div>
+          <div class="step-row"><div class="step-num">2</div><div class="step-text">Cuire ta source de glucides choisie.</div></div>
+          <div class="step-row"><div class="step-num">3</div><div class="step-text">Ajouter les veggies steamed ou roasted. Drizzle avec l'olive oil.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEAL 4 -->
+    <div class="meal-card" style="--meal-color:#3B82F6;--meal-color-bg:#3B82F622;--meal-color-border:#3B82F644;--meal-color-alpha:#3B82F655;" onclick="toggle(this)">
+      <div class="meal-header">
+        <div class="meal-icon">🏋️</div>
+        <div class="meal-info">
+          <div class="meal-title">Meal 4 — Post-Workout</div>
+          <div class="meal-time">16h00–17h00</div>
+        </div>
+        <div class="meal-macros">
+          <div class="meal-cal" id="m4-cal-display">~290 kcal</div>
+          <div class="meal-prot" id="m4-prot-display">38g prot</div>
+        </div>
+        <div class="meal-arrow">▾</div>
+      </div>
+      <div class="meal-body">
+        <div class="divider"></div>
+        <div class="meal-macro-row">
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#3B82F6;" id="m4-p-cal">290</div><div class="meal-macro-pill-lbl">kcal</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#3B82F6;" id="m4-p-prot">38g</div><div class="meal-macro-pill-lbl">protéines</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#22C55E;" id="m4-p-carbs">18g</div><div class="meal-macro-pill-lbl">glucides</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#EAB308;" id="m4-p-fat">6g</div><div class="meal-macro-pill-lbl">gras</div></div>
+        </div>
+        <div class="section-label">Ingrédients fixes</div>
+        <div class="ingredients">
+          <div class="ingredient-row"><span class="ingredient-name">Whey Isolate Diesel (1.5 scoop)</span><span class="ingredient-amount">45g</span></div>
+          <div class="ingredient-row"><span class="ingredient-name">Eau</span><span class="ingredient-amount">240g</span></div>
+          <div class="ingredient-row"><span class="ingredient-name">Rice cake (1 galette)</span><span class="ingredient-amount">9g</span></div>
+          <div class="ingredient-row"><span class="ingredient-name">Peanut butter</span><span class="ingredient-amount">16g</span></div>
+        </div>
+        <div class="steps">
+          <div class="section-label">Préparation</div>
+          <div class="step-row"><div class="step-num">1</div><div class="step-text">Blend le whey avec l'eau.</div></div>
+          <div class="step-row"><div class="step-num">2</div><div class="step-text">Spread le peanut butter sur le rice cake.</div></div>
+        </div>
+        <div class="supplements">
+          <div class="section-label">💊 Suppléments</div>
+          <div class="supp-row"><span class="supp-name">💊 Shilajit Nutritionn</span><span class="supp-amount">1 capsule</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEAL 5 -->
+    <div class="meal-card" style="--meal-color:#8B5CF6;--meal-color-bg:#8B5CF622;--meal-color-border:#8B5CF644;--meal-color-alpha:#8B5CF655;" onclick="toggle(this)">
+      <div class="meal-header">
+        <div class="meal-icon">🍽️</div>
+        <div class="meal-info">
+          <div class="meal-title">Meal 5 — Dinner</div>
+          <div class="meal-time">19h00</div>
+        </div>
+        <div class="meal-macros">
+          <div class="meal-cal" id="m5-cal-display">~480 kcal</div>
+          <div class="meal-prot" id="m5-prot-display">42g prot</div>
+        </div>
+        <div class="meal-arrow">▾</div>
+      </div>
+      <div class="meal-body">
+        <div class="divider"></div>
+        <div class="meal-macro-row">
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#8B5CF6;" id="m5-p-cal">480</div><div class="meal-macro-pill-lbl">kcal</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#3B82F6;" id="m5-p-prot">42g</div><div class="meal-macro-pill-lbl">protéines</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#22C55E;" id="m5-p-carbs">40g</div><div class="meal-macro-pill-lbl">glucides</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#EAB308;" id="m5-p-fat">12g</div><div class="meal-macro-pill-lbl">gras</div></div>
+        </div>
+
+        <div class="section-label">Ingrédients fixes</div>
+        <div class="ingredients">
+          <div class="ingredient-row"><span class="ingredient-name">Roasted veggies + salade</span><span class="ingredient-amount">150g</span></div>
+        </div>
+
+        <!-- PROTEIN SELECTOR M5 -->
+        <div class="selector-section">
+          <div class="selector-title">🥩 Choisis ta protéine</div>
+          <div class="selector-options" id="sel-m5-prot">
+            <div class="selector-option selected" onclick="selectOption('m5','prot',0,this)" data-cal="208" data-prot="40" data-carbs="0" data-fat="5">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Salmon</div><div class="selector-option-macros">200g · 40g prot · 5g gras</div></div></div>
+              <div class="selector-option-cal">208 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m5','prot',1,this)" data-cal="220" data-prot="46" data-carbs="0" data-fat="5">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Chicken breast</div><div class="selector-option-macros">200g · 46g prot · 5g gras</div></div></div>
+              <div class="selector-option-cal">220 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m5','prot',2,this)" data-cal="200" data-prot="38" data-carbs="2" data-fat="4">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Shrimp</div><div class="selector-option-macros">200g · 38g prot · 2g glucides</div></div></div>
+              <div class="selector-option-cal">200 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m5','prot',3,this)" data-cal="240" data-prot="40" data-carbs="0" data-fat="11">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Lean beef 90%</div><div class="selector-option-macros">200g · 40g prot · 11g gras</div></div></div>
+              <div class="selector-option-cal">240 cal</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARB SELECTOR M5 -->
+        <div class="selector-section">
+          <div class="selector-title">🌾 Choisis ta source de glucides</div>
+          <div class="selector-options" id="sel-m5-carb">
+            <div class="selector-option selected" onclick="selectOption('m5','carb',0,this)" data-cal="168" data-prot="2" data-carbs="38" data-fat="0">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Patate douce cuite</div><div class="selector-option-macros">185g · 38g glucides</div></div></div>
+              <div class="selector-option-cal">168 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m5','carb',1,this)" data-cal="196" data-prot="4" data-carbs="43" data-fat="0">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Riz basmati cuit</div><div class="selector-option-macros">175g · 43g glucides</div></div></div>
+              <div class="selector-option-cal">196 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m5','carb',2,this)" data-cal="178" data-prot="4" data-carbs="40" data-fat="0">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Pomme de terre cuite</div><div class="selector-option-macros">210g · 40g glucides</div></div></div>
+              <div class="selector-option-cal">178 cal</div>
+            </div>
+            <div class="selector-option" onclick="selectOption('m5','carb',3,this)" data-cal="195" data-prot="6" data-carbs="38" data-fat="1">
+              <div class="selector-option-left"><div class="selector-dot"></div><div><div class="selector-option-name">Couscous blé entier cuit</div><div class="selector-option-macros">165g · 38g glucides</div></div></div>
+              <div class="selector-option-cal">195 cal</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps">
+          <div class="section-label">Préparation</div>
+          <div class="step-row"><div class="step-num">1</div><div class="step-text">Grill ou bake ta protéine choisie avec citron, herbes, ail.</div></div>
+          <div class="step-row"><div class="step-num">2</div><div class="step-text">Préparer ta source de glucides choisie.</div></div>
+          <div class="step-row"><div class="step-num">3</div><div class="step-text">Ajouter les veggies rôtis avec un filet d'huile d'olive.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEAL 6 -->
+    <div class="meal-card" style="--meal-color:#EC4899;--meal-color-bg:#EC489922;--meal-color-border:#EC489944;--meal-color-alpha:#EC489955;" onclick="toggle(this)">
+      <div class="meal-header">
+        <div class="meal-icon">🌙</div>
+        <div class="meal-info">
+          <div class="meal-title">Meal 6 — Evening Snack</div>
+          <div class="meal-time">21h00</div>
+        </div>
+        <div class="meal-macros">
+          <div class="meal-cal" id="m6-cal-display">~220 kcal</div>
+          <div class="meal-prot" id="m6-prot-display">25g prot</div>
+        </div>
+        <div class="meal-arrow">▾</div>
+      </div>
+      <div class="meal-body">
+        <div class="divider"></div>
+        <div class="meal-macro-row">
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#EC4899;" id="m6-p-cal">220</div><div class="meal-macro-pill-lbl">kcal</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#3B82F6;" id="m6-p-prot">25g</div><div class="meal-macro-pill-lbl">protéines</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#22C55E;" id="m6-p-carbs">8g</div><div class="meal-macro-pill-lbl">glucides</div></div>
+          <div class="meal-macro-pill"><div class="meal-macro-pill-val" style="color:#EAB308;" id="m6-p-fat">10g</div><div class="meal-macro-pill-lbl">gras</div></div>
+        </div>
+        <div class="section-label">Ingrédients fixes</div>
+        <div class="ingredients">
+          <div class="ingredient-row"><span class="ingredient-name">Cottage cheese 2%</span><span class="ingredient-amount">225g</span></div>
+          <div class="ingredient-row"><span class="ingredient-name">Walnuts</span><span class="ingredient-amount">30g</span></div>
+        </div>
+        <div class="steps">
+          <div class="section-label">Préparation</div>
+          <div class="step-row"><div class="step-num">1</div><div class="step-text">Bowl de cottage cheese topped avec les walnuts. Drizzle de miel ou cannelle optionnel.</div></div>
+          <div class="step-row"><div class="step-num">2</div><div class="step-text">Prendre le Magnésium + Ashwagandha avec le snack.</div></div>
+        </div>
+        <div class="supplements">
+          <div class="section-label">💊 Suppléments</div>
+          <div class="supp-row"><span class="supp-name">💊 Magnésium Jamieson 500mg</span><span class="supp-amount">1 capsule</span></div>
+          <div class="supp-row"><span class="supp-name">💊 Ashwagandha Webber 7200mg</span><span class="supp-amount">1 capsule</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer" style="margin-top:28px;">Toutes les quantités sont en grammes (g) · 1 gallon d'eau/jour</div>
+
+  <script>
+    // ─── MACRO STATE ───
+    // Fixed macros per meal (excluding selectable parts)
+    const fixedMacros = {
+      m1: { cal: 210, prot: 35, carbs: 2,  fat: 10 }, // eggs + cottage + blueberries
+      m2: { cal: 330, prot: 40, carbs: 28, fat: 5  }, // yogurt + whey + banana (fixed)
+      m3: { cal: 155, prot: 4,  carbs: 6,  fat: 14 }, // veggies + olive oil
+      m4: { cal: 290, prot: 38, carbs: 18, fat: 6  }, // whey + rice cake + pb (fixed)
+      m5: { cal: 60,  prot: 2,  carbs: 4,  fat: 2  }, // veggies
+      m6: { cal: 220, prot: 25, carbs: 8,  fat: 10 }, // cottage + walnuts (fixed)
+    };
+
+    // Selected options state
+    const selections = {
+      m1: { carb: { cal:210, prot:7, carbs:36, fat:3 } },
+      m3: { prot: { cal:220, prot:46, carbs:0, fat:5 }, carb: { cal:145, prot:3, carbs:32, fat:0 } },
+      m5: { prot: { cal:208, prot:40, carbs:0, fat:5 }, carb: { cal:168, prot:2, carbs:38, fat:0 } },
+    };
+
+    const TARGETS = { cal: 2200, prot: 230, carbs: 170, fat: 65 };
+
+    function getMealTotals(mealId) {
+      const f = fixedMacros[mealId];
+      let cal = f.cal, prot = f.prot, carbs = f.carbs, fat = f.fat;
+      if (selections[mealId]) {
+        Object.values(selections[mealId]).forEach(s => {
+          cal += s.cal; prot += s.prot; carbs += s.carbs; fat += s.fat;
+        });
+      }
+      return { cal, prot, carbs, fat };
+    }
+
+    function updateMealDisplay(mealId) {
+      const t = getMealTotals(mealId);
+      const calEl = document.getElementById(mealId + '-cal-display');
+      const protEl = document.getElementById(mealId + '-prot-display');
+      if (calEl) calEl.textContent = '~' + t.cal + ' kcal';
+      if (protEl) protEl.textContent = t.prot + 'g prot';
+      // pills
+      const pCal = document.getElementById(mealId + '-p-cal');
+      const pProt = document.getElementById(mealId + '-p-prot');
+      const pCarbs = document.getElementById(mealId + '-p-carbs');
+      const pFat = document.getElementById(mealId + '-p-fat');
+      if (pCal) pCal.textContent = t.cal;
+      if (pProt) pProt.textContent = t.prot + 'g';
+      if (pCarbs) pCarbs.textContent = t.carbs + 'g';
+      if (pFat) pFat.textContent = t.fat + 'g';
+    }
+
+    function updateDashboard() {
+      let totalCal = 0, totalProt = 0, totalCarbs = 0, totalFat = 0;
+      ['m1','m2','m3','m4','m5','m6'].forEach(id => {
+        const t = getMealTotals(id);
+        totalCal += t.cal; totalProt += t.prot; totalCarbs += t.carbs; totalFat += t.fat;
+      });
+
+      document.getElementById('dash-cal').textContent = totalCal;
+      document.getElementById('dash-prot').textContent = totalProt + 'g';
+      document.getElementById('dash-carbs').textContent = totalCarbs + 'g';
+      document.getElementById('dash-fat').textContent = totalFat + 'g';
+
+      function setBar(id, barId, pctId, val, target, color) {
+        const pct = Math.min(100, Math.round(val / target * 100));
+        document.getElementById(barId).style.width = pct + '%';
+        document.getElementById(pctId).textContent = pct + '%';
+        // turn red if over target
+        document.getElementById(barId).style.background = pct > 100 ? '#EF4444' : color;
+      }
+      setBar('cal', 'bar-cal', 'pct-cal', totalCal, TARGETS.cal, '#F97316');
+      setBar('prot', 'bar-prot', 'pct-prot', totalProt, TARGETS.prot, '#3B82F6');
+      setBar('carbs', 'bar-carbs', 'pct-carbs', totalCarbs, TARGETS.carbs, '#22C55E');
+      setBar('fat', 'bar-fat', 'pct-fat', totalFat, TARGETS.fat, '#EAB308');
+
+      // Highlight calories box
+      const calBox = document.querySelector('.macro-box.calories');
+      if (totalCal > TARGETS.cal + 100) {
+        calBox.style.borderColor = '#EF4444';
+        document.getElementById('dash-cal').style.color = '#EF4444';
+      } else {
+        calBox.style.borderColor = '#F97316';
+        document.getElementById('dash-cal').style.color = '#F97316';
+      }
+    }
+
+    function selectOption(mealId, type, idx, el) {
+      // Stop event from bubbling to meal card toggle
+      event.stopPropagation();
+
+      // Deselect siblings
+      const container = document.getElementById('sel-' + mealId + '-' + type);
+      container.querySelectorAll('.selector-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+
+      // Update selection state
+      if (!selections[mealId]) selections[mealId] = {};
+      selections[mealId][type] = {
+        cal:   parseInt(el.dataset.cal),
+        prot:  parseInt(el.dataset.prot),
+        carbs: parseInt(el.dataset.carbs),
+        fat:   parseInt(el.dataset.fat),
+      };
+
+      updateMealDisplay(mealId);
+      updateDashboard();
+    }
+
+    function toggle(card) {
+      card.classList.toggle('open');
+    }
+
+    // ─── INIT ───
+    ['m1','m2','m3','m4','m5','m6'].forEach(id => updateMealDisplay(id));
+    updateDashboard();
+
+    // Training plan toggle functions
+    function togglePhase(id) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+    function toggleDay(id) {
+      const el = document.getElementById(id);
+      const arrow = document.getElementById(id + '-arrow');
+      const isOpen = el && el.style.display === 'block';
+      if (el) el.style.display = isOpen ? 'none' : 'block';
+      if (arrow) arrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    // ─── GYM TRACKER ───
+    const DAYS_T = {
+      lundi:    { label: 'Lundi — Upper Push', color: '#F97316', exercises: ['Bench Press','Incline Dumbbell Press','Overhead Press','Lateral Raises','Tricep Pushdown','Skull Crushers'] },
+      mercredi: { label: 'Mercredi — Lower Body', color: '#3B82F6', exercises: ['Squat','Romanian Deadlift','Leg Press','Walking Lunges','Leg Curl','Calf Raises'] },
+      vendredi: { label: 'Vendredi — Upper Pull', color: '#F97316', exercises: ['Pull-ups / Lat Pulldown','Barbell Row','Seated Cable Row','Face Pulls','Dumbbell Curl','Hammer Curl'] },
+      samedi:   { label: 'Samedi — Full Body', color: '#22C55E', exercises: ['Deadlift','Dumbbell Press','Cable Row','Plank (sec)','Ab Wheel'] },
+    };
+    let currentWeek = 1, currentDay = 'lundi', currentFilter = 'all';
+
+    function changeWeek(dir) {
+      currentWeek = Math.max(1, currentWeek + dir);
+      document.getElementById('weekLabel').textContent = 'Semaine ' + currentWeek;
+      renderLog();
+    }
+    function selectDay(day) {
+      currentDay = day;
+      Object.keys(DAYS_T).forEach(d => {
+        const tab = document.getElementById('tab-' + d);
+        if (!tab) return;
+        const isActive = d === day;
+        tab.style.border = isActive ? '1px solid ' + DAYS_T[d].color : '1px solid #333';
+        tab.style.background = isActive ? DAYS_T[d].color + '22' : '#1A1A1A';
+        tab.style.color = isActive ? DAYS_T[d].color : '#666';
+      });
+      renderLog();
+    }
+    function renderLog() {
+      const day = DAYS_T[currentDay];
+      const key = 'w' + currentWeek + '_' + currentDay;
+      const saved = JSON.parse(localStorage.getItem(key) || '{}');
+      let html = '<div style="font-size:12px;font-weight:700;color:' + day.color + ';margin-bottom:12px;">' + day.label + '</div>';
+      html += '<div style="display:flex;flex-direction:column;gap:8px;">';
+      day.exercises.forEach((ex, i) => {
+        const s = saved[i] || { weight: '', reps: '' };
+        html += '<div style="background:#222;border-radius:10px;padding:10px 12px;">';
+        html += '<div style="font-size:12px;color:#ccc;margin-bottom:8px;">' + ex + '</div>';
+        html += '<div style="display:flex;gap:8px;">';
+        html += '<div style="flex:1;"><div style="font-size:10px;color:#555;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.1em;">Poids (lbs/kg)</div>';
+        html += '<input type="number" id="w_' + i + '" value="' + s.weight + '" placeholder="0" style="width:100%;background:#1A1A1A;border:1px solid #333;border-radius:8px;color:#fff;font-size:14px;font-weight:700;padding:8px 10px;text-align:center;"></div>';
+        html += '<div style="flex:1;"><div style="font-size:10px;color:#555;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.1em;">Reps</div>';
+        html += '<input type="number" id="r_' + i + '" value="' + s.reps + '" placeholder="0" style="width:100%;background:#1A1A1A;border:1px solid #333;border-radius:8px;color:#fff;font-size:14px;font-weight:700;padding:8px 10px;text-align:center;"></div></div>';
+        const prevKey = 'w' + (currentWeek - 1) + '_' + currentDay;
+        const prev = JSON.parse(localStorage.getItem(prevKey) || '{}');
+        if (prev[i] && prev[i].weight) {
+          const diff = s.weight && prev[i].weight ? (parseFloat(s.weight) - parseFloat(prev[i].weight)) : null;
+          const arrow = diff > 0 ? '↑' : diff < 0 ? '↓' : '→';
+          const col = diff > 0 ? '#22C55E' : diff < 0 ? '#EF4444' : '#888';
+          html += '<div style="font-size:10px;color:#555;margin-top:6px;">Sem. précédente: <span style="color:#888;">' + prev[i].weight + ' × ' + prev[i].reps + '</span>';
+          if (diff !== null) html += ' <span style="color:' + col + ';font-weight:700;">' + arrow + ' ' + Math.abs(diff) + '</span>';
+          html += '</div>';
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+      document.getElementById('exerciseLog').innerHTML = html;
+    }
+    function saveLog() {
+      const day = DAYS_T[currentDay];
+      const key = 'w' + currentWeek + '_' + currentDay;
+      const data = {};
+      day.exercises.forEach((ex, i) => {
+        data[i] = { weight: document.getElementById('w_' + i).value, reps: document.getElementById('r_' + i).value, exercise: ex };
+      });
+      localStorage.setItem(key, JSON.stringify(data));
+      const msg = document.getElementById('saveMsg');
+      msg.style.display = 'block';
+      setTimeout(() => msg.style.display = 'none', 2000);
+      renderHistory();
+    }
+    function filterHistory(f) {
+      currentFilter = f;
+      ['all','lundi','mercredi','vendredi','samedi'].forEach(k => {
+        const btn = document.getElementById('filter-' + k);
+        if (!btn) return;
+        const isActive = k === f;
+        const col = k === 'all' ? '#F97316' : (DAYS_T[k] ? DAYS_T[k].color : '#F97316');
+        btn.style.border = isActive ? '1px solid ' + col : '1px solid #333';
+        btn.style.background = isActive ? col + '22' : '#1A1A1A';
+        btn.style.color = isActive ? col : '#666';
+      });
+      renderHistory();
+    }
+    function renderHistory() {
+      const entries = [];
+      for (let w = 1; w <= 52; w++) {
+        Object.keys(DAYS_T).forEach(day => {
+          if (currentFilter !== 'all' && currentFilter !== day) return;
+          const key = 'w' + w + '_' + day;
+          const data = localStorage.getItem(key);
+          if (data) {
+            const parsed = JSON.parse(data);
+            if (Object.values(parsed).some(v => v.weight || v.reps)) entries.push({ week: w, day, data: parsed });
+          }
+        });
+      }
+      if (entries.length === 0) {
+        document.getElementById('historyLog').innerHTML = '<div style="text-align:center;color:#444;font-size:13px;padding:20px 0;">Aucune séance enregistrée encore.<br>Commence à logger tes séances! 💪</div>';
+        return;
+      }
+      entries.sort((a, b) => b.week - a.week);
+      let html = '<div style="display:flex;flex-direction:column;gap:10px;">';
+      entries.forEach(entry => {
+        const d = DAYS_T[entry.day];
+        html += '<div style="background:#222;border-radius:10px;overflow:hidden;">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #2A2A2A;"><span style="font-size:13px;font-weight:700;color:' + d.color + ';">' + d.label + '</span><span style="font-size:11px;background:' + d.color + '22;color:' + d.color + ';padding:3px 10px;border-radius:20px;">Sem. ' + entry.week + '</span></div>';
+        html += '<div style="padding:10px 14px;display:flex;flex-direction:column;gap:4px;">';
+        Object.values(entry.data).forEach(ex => {
+          if (!ex.weight && !ex.reps) return;
+          html += '<div style="display:flex;justify-content:space-between;"><span style="font-size:11px;color:#888;">' + ex.exercise + '</span><span style="font-size:12px;font-weight:700;color:#fff;">' + (ex.weight||'—') + ' × ' + (ex.reps||'—') + '</span></div>';
+        });
+        html += '</div></div>';
+      });
+      html += '</div>';
+      document.getElementById('historyLog').innerHTML = html;
+    }
+  </script>
+
+
+  <!-- TRAINING PLAN -->
+  <div style="max-width:600px;margin:36px auto 0;padding:0;">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="font-size:11px;letter-spacing:0.15em;color:#555;text-transform:uppercase;margin-bottom:8px;">Plan Entraînement</div>
+      <h2 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;">Road to Half-Ironman 🏁</h2>
+      <p style="color:#888;font-size:13px;margin-top:5px;">Été 2027 · 12–14 mois · 4 gym + 1–2 courses/semaine</p>
+    </div>
+
+    <div style="background:#1A1A2E;border:1px solid #2A2A4E;border-radius:16px;padding:16px 18px;margin-bottom:16px;">
+      <div style="font-size:11px;letter-spacing:0.12em;color:#6366f1;text-transform:uppercase;margin-bottom:10px;">🏆 Distances Demi-Ironman (70.3)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center;">
+        <div style="background:#12122A;border-radius:10px;padding:10px 6px;"><div style="font-size:20px;margin-bottom:4px;">🏊</div><div style="font-size:16px;font-weight:800;color:#818cf8;">1.9 km</div><div style="font-size:10px;color:#555;">Natation</div></div>
+        <div style="background:#12122A;border-radius:10px;padding:10px 6px;"><div style="font-size:20px;margin-bottom:4px;">🚴</div><div style="font-size:16px;font-weight:800;color:#818cf8;">90 km</div><div style="font-size:10px;color:#555;">Vélo</div></div>
+        <div style="background:#12122A;border-radius:10px;padding:10px 6px;"><div style="font-size:20px;margin-bottom:4px;">🏃</div><div style="font-size:16px;font-weight:800;color:#818cf8;">21.1 km</div><div style="font-size:10px;color:#555;">Course</div></div>
+      </div>
+    </div>
+
+    <!-- WEEKLY SCHEDULE -->
+    <div style="background:#1A1A1A;border:1px solid #2A2A2A;border-radius:16px;padding:16px 18px;margin-bottom:16px;">
+      <div style="font-size:11px;letter-spacing:0.12em;color:#555;text-transform:uppercase;margin-bottom:14px;">📅 Horaire Hebdomadaire</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+
+        <div style="border-radius:10px;overflow:hidden;">
+          <div onclick="toggleDay('lun')" style="display:flex;align-items:center;gap:12px;background:#222;padding:11px 14px;cursor:pointer;">
+            <div style="width:36px;text-align:center;font-size:11px;font-weight:800;color:#F97316;flex-shrink:0;">LUN</div>
+            <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#fff;">💪 Gym — Upper Push</div><div style="font-size:11px;color:#666;margin-top:2px;">Chest · Shoulders · Triceps · ~60 min</div></div>
+            <div style="font-size:11px;background:#F9731622;color:#F97316;padding:3px 8px;border-radius:20px;white-space:nowrap;margin-right:6px;">Gym</div>
+            <div id="lun-arrow" style="color:#444;font-size:16px;transition:transform 0.2s;">▾</div>
+          </div>
+          <div id="lun" style="display:none;background:#1E1E1E;border:1px solid #2A2A2A;border-top:none;padding:14px;">
+            <div style="font-size:11px;letter-spacing:0.1em;color:#F97316;text-transform:uppercase;margin-bottom:10px;">Exercices</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Bench Press</span><span style="font-size:12px;font-weight:700;color:#F97316;">4 × 8</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 90 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Incline Dumbbell Press</span><span style="font-size:12px;font-weight:700;color:#F97316;">3 × 10</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 75 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Overhead Press</span><span style="font-size:12px;font-weight:700;color:#F97316;">3 × 10</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 75 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Lateral Raises</span><span style="font-size:12px;font-weight:700;color:#F97316;">3 × 15</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 45 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Tricep Pushdown</span><span style="font-size:12px;font-weight:700;color:#F97316;">3 × 12</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 60 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Skull Crushers</span><span style="font-size:12px;font-weight:700;color:#F97316;">3 × 10</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 60 sec</div></div>
+            </div>
+            <div style="margin-top:10px;background:#2A1A0A;border-radius:8px;padding:8px 12px;font-size:11px;color:#F97316;">💡 Gros composés = plus de repos. Isolation = moins de repos.</div>
+          </div>
+        </div>
+
+        <div style="border-radius:10px;overflow:hidden;">
+          <div onclick="toggleDay('mar')" style="display:flex;align-items:center;gap:12px;background:#222;padding:11px 14px;cursor:pointer;">
+            <div style="width:36px;text-align:center;font-size:11px;font-weight:800;color:#22C55E;flex-shrink:0;">MAR</div>
+            <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#fff;">🏃 Course — Débutant</div><div style="font-size:11px;color:#666;margin-top:2px;">Run/Walk intervals · ~30–40 min</div></div>
+            <div style="font-size:11px;background:#22C55E22;color:#22C55E;padding:3px 8px;border-radius:20px;white-space:nowrap;margin-right:6px;">Course</div>
+            <div id="mar-arrow" style="color:#444;font-size:16px;transition:transform 0.2s;">▾</div>
+          </div>
+          <div id="mar" style="display:none;background:#1E1E1E;border:1px solid #2A2A2A;border-top:none;padding:14px;">
+            <div style="font-size:11px;letter-spacing:0.1em;color:#22C55E;text-transform:uppercase;margin-bottom:10px;">Programme Phase 1</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Échauffement marche</span><span style="font-size:12px;font-weight:700;color:#22C55E;">5 min</span></div>
+              <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Course 1 min / Marche 2 min</span><span style="font-size:12px;font-weight:700;color:#22C55E;">× 8 reps</span></div>
+              <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Retour au calme marche</span><span style="font-size:12px;font-weight:700;color:#22C55E;">5 min</span></div>
+            </div>
+            <div style="margin-top:10px;background:#1A2A1A;border-radius:8px;padding:8px 12px;font-size:11px;color:#86efac;">🎯 Objectif semaines 1–4. Progresser vers Course 2 min / Marche 1 min ensuite.</div>
+          </div>
+        </div>
+
+        <div style="border-radius:10px;overflow:hidden;">
+          <div onclick="toggleDay('mer')" style="display:flex;align-items:center;gap:12px;background:#222;padding:11px 14px;cursor:pointer;">
+            <div style="width:36px;text-align:center;font-size:11px;font-weight:800;color:#3B82F6;flex-shrink:0;">MER</div>
+            <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#fff;">💪 Gym — Lower Body</div><div style="font-size:11px;color:#666;margin-top:2px;">Legs · Glutes · Core · ~60 min</div></div>
+            <div style="font-size:11px;background:#3B82F622;color:#3B82F6;padding:3px 8px;border-radius:20px;white-space:nowrap;margin-right:6px;">Gym</div>
+            <div id="mer-arrow" style="color:#444;font-size:16px;transition:transform 0.2s;">▾</div>
+          </div>
+          <div id="mer" style="display:none;background:#1E1E1E;border:1px solid #2A2A2A;border-top:none;padding:14px;">
+            <div style="font-size:11px;letter-spacing:0.1em;color:#3B82F6;text-transform:uppercase;margin-bottom:10px;">Exercices</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Squat</span><span style="font-size:12px;font-weight:700;color:#3B82F6;">4 × 8</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 2 min</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Romanian Deadlift</span><span style="font-size:12px;font-weight:700;color:#3B82F6;">3 × 10</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 90 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Leg Press</span><span style="font-size:12px;font-weight:700;color:#3B82F6;">3 × 12</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 90 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Walking Lunges</span><span style="font-size:12px;font-weight:700;color:#3B82F6;">3 × 12 / jambe</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 75 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Leg Curl</span><span style="font-size:12px;font-weight:700;color:#3B82F6;">3 × 12</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 60 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Calf Raises</span><span style="font-size:12px;font-weight:700;color:#3B82F6;">4 × 15</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 45 sec</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="border-radius:10px;overflow:hidden;">
+          <div onclick="toggleDay('jeu')" style="display:flex;align-items:center;gap:12px;background:#1A1A2A;border:1px solid #2A2A3A;padding:11px 14px;cursor:pointer;">
+            <div style="width:36px;text-align:center;font-size:11px;font-weight:800;color:#a78bfa;flex-shrink:0;">JEU</div>
+            <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#c4b5fd;">🧘 Repos Actif — Mobilité Triathlon</div><div style="font-size:11px;color:#666;margin-top:2px;">Marche · Stretching · Foam Rolling · ~50 min</div></div>
+            <div style="font-size:11px;background:#a78bfa22;color:#a78bfa;padding:3px 8px;border-radius:20px;white-space:nowrap;margin-right:6px;">Mobilité</div>
+            <div id="jeu-arrow" style="color:#444;font-size:16px;transition:transform 0.2s;">▾</div>
+          </div>
+          <div id="jeu" style="display:none;background:#1E1E1E;border:1px solid #2A2A2A;border-top:none;padding:14px;">
+            <div style="font-size:11px;letter-spacing:0.1em;color:#a78bfa;text-transform:uppercase;margin-bottom:8px;">🚶 Activation (20 min)</div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Marche extérieure</span><span style="font-size:12px;font-weight:700;color:#a78bfa;">20 min</span></div>
+            </div>
+            <div style="font-size:11px;letter-spacing:0.1em;color:#a78bfa;text-transform:uppercase;margin-bottom:8px;">🔵 Foam Rolling (10 min)</div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Quadriceps</span><span style="font-size:12px;font-weight:700;color:#a78bfa;">60 sec / jambe</span></div><div style="font-size:10px;color:#555;margin-top:3px;">Allongé sur le ventre, rouler de la hanche au genou</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Mollets</span><span style="font-size:12px;font-weight:700;color:#a78bfa;">60 sec / jambe</span></div><div style="font-size:10px;color:#555;margin-top:3px;">Assis, croiser l'autre jambe pour plus de pression</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">IT Band</span><span style="font-size:12px;font-weight:700;color:#a78bfa;">60 sec / jambe</span></div><div style="font-size:10px;color:#555;margin-top:3px;">Sur le côté, de la hanche vers le genou — crucial pour les coureurs</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Thoracic Spine</span><span style="font-size:12px;font-weight:700;color:#a78bfa;">90 sec</span></div><div style="font-size:10px;color:#555;margin-top:3px;">Sur le dos, perpendiculaire à la colonne, étendre doucement</div></div>
+            </div>
+            <div style="font-size:11px;letter-spacing:0.1em;color:#a78bfa;text-transform:uppercase;margin-bottom:8px;">🧘 Stretching Triathlon (20 min)</div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Hip Flexor Lunge Stretch</span><span style="font-size:12px;font-weight:700;color:#a78bfa;">60 sec / côté</span></div><div style="font-size:10px;color:#555;margin-top:3px;">Fente basse, genou arrière au sol, bassin vers l'avant — essentiel vélo + course</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Pigeon Pose</span><span style="font-size:12px;font-weight:700;color:#a78bfa;">90 sec / côté</span></div><div style="font-size:10px;color:#555;margin-top:3px;">Genou ramené vers la main, jambe arrière étendue — relâche fessiers et hanche</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Hamstring Stretch couché</span><span style="font-size:12px;font-weight:700;color:#a78bfa;">60 sec / jambe</span></div><div style="font-size:10px;color:#555;margin-top:3px;">Sur le dos, jambe tendue vers le plafond, mains derrière la cuisse</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Calf / Achilles Stretch</span><span style="font-size:12px;font-weight:700;color:#a78bfa;">45 sec / jambe</span></div><div style="font-size:10px;color:#555;margin-top:3px;">Face au mur, jambe arrière tendue talon au sol — anti-blessure running</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Chest Opener</span><span style="font-size:12px;font-weight:700;color:#a78bfa;">60 sec</span></div><div style="font-size:10px;color:#555;margin-top:3px;">Mains croisées dans le dos, ouvrir la poitrine — combat posture vélo/nage</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Child's Pose</span><span style="font-size:12px;font-weight:700;color:#a78bfa;">90 sec</span></div><div style="font-size:10px;color:#555;margin-top:3px;">À genoux, bras étendus, front au sol — décompresse toute la colonne</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Ankle Circles</span><span style="font-size:12px;font-weight:700;color:#a78bfa;">30 sec / pied</span></div><div style="font-size:10px;color:#555;margin-top:3px;">Cercles dans les deux sens + pointer/fléchir — mobilité course</div></div>
+            </div>
+            <div style="background:#1E1E2E;border-radius:8px;padding:10px 12px;font-size:11px;color:#818cf8;line-height:1.6;">💡 Hip flexors = vélo · Pigeon = course · Calf = anti-blessure · Chest opener = nage. Cette routine est ton investissement anti-blessures #1.</div>
+          </div>
+        </div>
+
+        <div style="border-radius:10px;overflow:hidden;">
+          <div onclick="toggleDay('ven')" style="display:flex;align-items:center;gap:12px;background:#222;padding:11px 14px;cursor:pointer;">
+            <div style="width:36px;text-align:center;font-size:11px;font-weight:800;color:#F97316;flex-shrink:0;">VEN</div>
+            <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#fff;">💪 Gym — Upper Pull</div><div style="font-size:11px;color:#666;margin-top:2px;">Back · Biceps · Rear Delts · ~60 min</div></div>
+            <div style="font-size:11px;background:#F9731622;color:#F97316;padding:3px 8px;border-radius:20px;white-space:nowrap;margin-right:6px;">Gym</div>
+            <div id="ven-arrow" style="color:#444;font-size:16px;transition:transform 0.2s;">▾</div>
+          </div>
+          <div id="ven" style="display:none;background:#1E1E1E;border:1px solid #2A2A2A;border-top:none;padding:14px;">
+            <div style="font-size:11px;letter-spacing:0.1em;color:#F97316;text-transform:uppercase;margin-bottom:10px;">Exercices</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Pull-ups ou Lat Pulldown</span><span style="font-size:12px;font-weight:700;color:#F97316;">4 × 8</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 90 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Barbell Row</span><span style="font-size:12px;font-weight:700;color:#F97316;">3 × 10</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 90 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Seated Cable Row</span><span style="font-size:12px;font-weight:700;color:#F97316;">3 × 12</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 75 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Face Pulls</span><span style="font-size:12px;font-weight:700;color:#F97316;">3 × 15</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 45 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Dumbbell Curl</span><span style="font-size:12px;font-weight:700;color:#F97316;">3 × 12</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 60 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Hammer Curl</span><span style="font-size:12px;font-weight:700;color:#F97316;">3 × 12</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 60 sec</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="border-radius:10px;overflow:hidden;">
+          <div onclick="toggleDay('sam')" style="display:flex;align-items:center;gap:12px;background:#222;padding:11px 14px;cursor:pointer;">
+            <div style="width:36px;text-align:center;font-size:11px;font-weight:800;color:#22C55E;flex-shrink:0;">SAM</div>
+            <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#fff;">🏃 Course + Gym Full Body</div><div style="font-size:11px;color:#666;margin-top:2px;">Run/Walk × 10 reps + Full Body léger · ~90 min</div></div>
+            <div style="font-size:11px;background:#22C55E22;color:#22C55E;padding:3px 8px;border-radius:20px;white-space:nowrap;margin-right:6px;">Course+Gym</div>
+            <div id="sam-arrow" style="color:#444;font-size:16px;transition:transform 0.2s;">▾</div>
+          </div>
+          <div id="sam" style="display:none;background:#1E1E1E;border:1px solid #2A2A2A;border-top:none;padding:14px;">
+            <div style="font-size:11px;letter-spacing:0.1em;color:#22C55E;text-transform:uppercase;margin-bottom:10px;">Course Phase 1</div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Échauffement marche</span><span style="font-size:12px;font-weight:700;color:#22C55E;">5 min</span></div>
+              <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Course 1 min / Marche 2 min</span><span style="font-size:12px;font-weight:700;color:#22C55E;">× 10 reps</span></div>
+              <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Retour au calme marche</span><span style="font-size:12px;font-weight:700;color:#22C55E;">5 min</span></div>
+            </div>
+            <div style="font-size:11px;letter-spacing:0.1em;color:#22C55E;text-transform:uppercase;margin-bottom:10px;">Gym Full Body Léger</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Deadlift léger</span><span style="font-size:12px;font-weight:700;color:#22C55E;">3 × 8</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 90 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Dumbbell Press</span><span style="font-size:12px;font-weight:700;color:#22C55E;">3 × 12</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 60 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Cable Row</span><span style="font-size:12px;font-weight:700;color:#22C55E;">3 × 12</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 60 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Plank</span><span style="font-size:12px;font-weight:700;color:#22C55E;">3 × 45 sec</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 45 sec</div></div>
+              <div style="background:#252525;border-radius:8px;padding:8px 12px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:#ccc;">Ab Wheel</span><span style="font-size:12px;font-weight:700;color:#22C55E;">3 × 10</span></div><div style="font-size:10px;color:#555;margin-top:3px;">⏱ Repos: 45 sec</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="border-radius:10px;overflow:hidden;">
+          <div onclick="toggleDay('dim')" style="display:flex;align-items:center;gap:12px;background:#1A2A1A;border:1px solid #2A3E2A;padding:11px 14px;cursor:pointer;">
+            <div style="width:36px;text-align:center;font-size:11px;font-weight:800;color:#555;flex-shrink:0;">DIM</div>
+            <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#666;">😴 Repos Complet</div><div style="font-size:11px;color:#444;margin-top:2px;">Récupération · Sommeil · Nutrition</div></div>
+            <div style="font-size:11px;background:#2A2A2A;color:#555;padding:3px 8px;border-radius:20px;white-space:nowrap;margin-right:6px;">Repos</div>
+            <div id="dim-arrow" style="color:#444;font-size:16px;transition:transform 0.2s;">▾</div>
+          </div>
+          <div id="dim" style="display:none;background:#1E1E1E;border:1px solid #2A2A2A;border-top:none;padding:14px;">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Aucun entraînement</span><span style="font-size:12px;font-weight:700;color:#555;">0 min</span></div>
+              <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Dormir 8h minimum</span><span style="font-size:12px;font-weight:700;color:#555;">Priorité #1</span></div>
+              <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Meal prep semaine</span><span style="font-size:12px;font-weight:700;color:#555;">Optionnel</span></div>
+            </div>
+            <div style="margin-top:10px;background:#1E1E2E;border-radius:8px;padding:8px 12px;font-size:11px;color:#818cf8;">💡 Le dimanche c'est sacré. Corps + mental récupèrent complètement.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PROGRESSION TRACKER -->
+    <div style="background:#1A1A1A;border:1px solid #2A2A2A;border-radius:16px;padding:16px 18px;margin-bottom:16px;">
+      <div style="font-size:11px;letter-spacing:0.12em;color:#555;text-transform:uppercase;margin-bottom:14px;">📈 Progression Gym — Logger une séance</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div style="font-size:11px;color:#666;">Semaine active</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button onclick="changeWeek(-1)" style="background:#222;border:1px solid #333;color:#fff;width:30px;height:30px;border-radius:8px;font-size:16px;cursor:pointer;">‹</button>
+          <span id="weekLabel" style="font-size:16px;font-weight:800;color:#fff;min-width:80px;text-align:center;">Semaine 1</span>
+          <button onclick="changeWeek(1)" style="background:#222;border:1px solid #333;color:#fff;width:30px;height:30px;border-radius:8px;font-size:16px;cursor:pointer;">›</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px;">
+        <button onclick="selectDay('lundi')" id="tab-lundi" style="flex-shrink:0;padding:6px 12px;border-radius:20px;border:1px solid #F97316;background:#F9731622;color:#F97316;font-size:11px;font-weight:700;cursor:pointer;">LUN 💪</button>
+        <button onclick="selectDay('mercredi')" id="tab-mercredi" style="flex-shrink:0;padding:6px 12px;border-radius:20px;border:1px solid #333;background:#1A1A1A;color:#666;font-size:11px;font-weight:700;cursor:pointer;">MER 💪</button>
+        <button onclick="selectDay('vendredi')" id="tab-vendredi" style="flex-shrink:0;padding:6px 12px;border-radius:20px;border:1px solid #333;background:#1A1A1A;color:#666;font-size:11px;font-weight:700;cursor:pointer;">VEN 💪</button>
+        <button onclick="selectDay('samedi')" id="tab-samedi" style="flex-shrink:0;padding:6px 12px;border-radius:20px;border:1px solid #333;background:#1A1A1A;color:#666;font-size:11px;font-weight:700;cursor:pointer;">SAM 💪</button>
+      </div>
+      <div id="exerciseLog"></div>
+      <button onclick="saveLog()" style="width:100%;margin-top:14px;padding:13px;background:#22C55E;border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">💾 Sauvegarder la séance</button>
+      <div id="saveMsg" style="text-align:center;font-size:12px;color:#22C55E;margin-top:8px;display:none;">✅ Séance sauvegardée!</div>
+    </div>
+
+    <!-- CHART -->
+    <div style="background:#1A1A1A;border:1px solid #2A2A2A;border-radius:16px;padding:16px 18px;margin-bottom:16px;">
+      <div style="font-size:11px;letter-spacing:0.12em;color:#555;text-transform:uppercase;margin-bottom:14px;">📊 Graphique d'Évolution</div>
+
+      <!-- Exercise + Day selectors for chart -->
+      <div style="display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:4px;">
+        <button onclick="setChartDay('lundi')" id="ctab-lundi" style="flex-shrink:0;padding:5px 10px;border-radius:20px;border:1px solid #F97316;background:#F9731622;color:#F97316;font-size:10px;font-weight:700;cursor:pointer;">LUN</button>
+        <button onclick="setChartDay('mercredi')" id="ctab-mercredi" style="flex-shrink:0;padding:5px 10px;border-radius:20px;border:1px solid #333;background:#1A1A1A;color:#666;font-size:10px;font-weight:700;cursor:pointer;">MER</button>
+        <button onclick="setChartDay('vendredi')" id="ctab-vendredi" style="flex-shrink:0;padding:5px 10px;border-radius:20px;border:1px solid #333;background:#1A1A1A;color:#666;font-size:10px;font-weight:700;cursor:pointer;">VEN</button>
+        <button onclick="setChartDay('samedi')" id="ctab-samedi" style="flex-shrink:0;padding:5px 10px;border-radius:20px;border:1px solid #333;background:#1A1A1A;color:#666;font-size:10px;font-weight:700;cursor:pointer;">SAM</button>
+      </div>
+      <div style="margin-bottom:12px;">
+        <select id="chartExercise" onchange="renderChart()" style="width:100%;background:#222;border:1px solid #333;color:#fff;font-size:13px;padding:9px 12px;border-radius:10px;font-weight:600;"></select>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button onclick="setChartMetric('weight')" id="cmet-weight" style="flex:1;padding:7px;border-radius:10px;border:1px solid #3B82F6;background:#3B82F622;color:#3B82F6;font-size:11px;font-weight:700;cursor:pointer;">Poids</button>
+        <button onclick="setChartMetric('reps')" id="cmet-reps" style="flex:1;padding:7px;border-radius:10px;border:1px solid #333;background:#1A1A1A;color:#666;font-size:11px;font-weight:700;cursor:pointer;">Reps</button>
+        <button onclick="setChartMetric('volume')" id="cmet-volume" style="flex:1;padding:7px;border-radius:10px;border:1px solid #333;background:#1A1A1A;color:#666;font-size:11px;font-weight:700;cursor:pointer;">Volume (p×r)</button>
+      </div>
+
+      <!-- Canvas chart -->
+      <div style="position:relative;width:100%;height:200px;background:#111;border-radius:12px;overflow:hidden;padding:12px 8px 28px 36px;">
+        <canvas id="progressChart" style="width:100%;height:100%;"></canvas>
+        <div id="chartEmpty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#444;">Aucune donnée — commence à logger tes séances!</div>
+      </div>
+
+      <!-- Legend / stats -->
+      <div id="chartStats" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;"></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div style="background:#1A1A1A;border:1px solid #2A2A2A;border-radius:16px;padding:16px 18px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div style="font-size:11px;letter-spacing:0.12em;color:#555;text-transform:uppercase;">Historique</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button onclick="filterHistory('all')" id="filter-all" style="padding:4px 10px;border-radius:20px;border:1px solid #F97316;background:#F9731622;color:#F97316;font-size:10px;cursor:pointer;">Tout</button>
+          <button onclick="filterHistory('lundi')" id="filter-lundi" style="padding:4px 10px;border-radius:20px;border:1px solid #333;background:#1A1A1A;color:#666;font-size:10px;cursor:pointer;">LUN</button>
+          <button onclick="filterHistory('mercredi')" id="filter-mercredi" style="padding:4px 10px;border-radius:20px;border:1px solid #333;background:#1A1A1A;color:#666;font-size:10px;cursor:pointer;">MER</button>
+          <button onclick="filterHistory('vendredi')" id="filter-vendredi" style="padding:4px 10px;border-radius:20px;border:1px solid #333;background:#1A1A1A;color:#666;font-size:10px;cursor:pointer;">VEN</button>
+          <button onclick="filterHistory('samedi')" id="filter-samedi" style="padding:4px 10px;border-radius:20px;border:1px solid #333;background:#1A1A1A;color:#666;font-size:10px;cursor:pointer;">SAM</button>
+        </div>
+      </div>
+      <div id="historyLog"><div style="text-align:center;color:#444;font-size:13px;padding:20px 0;">Aucune séance enregistrée encore.<br>Commence à logger tes séances! 💪</div></div>
+    </div>
+
+    <!-- RUNNING PHASES -->
+    <div style="background:#1A1A1A;border:1px solid #2A2A2A;border-radius:16px;padding:16px 18px;margin-bottom:16px;">
+      <div style="font-size:11px;letter-spacing:0.12em;color:#555;text-transform:uppercase;margin-bottom:14px;">🏃 Programme Course — 4 Phases</div>
+
+      <!-- Phase 1 -->
+      <div style="margin-bottom:10px;">
+        <div onclick="togglePhase('p1')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:#222;border-radius:10px;padding:12px 14px;">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#fff;">Phase 1 — Base</div>
+            <div style="font-size:11px;color:#666;margin-top:2px;">Mois 1–3 · Run/Walk → 30 min continu</div>
+          </div>
+          <div style="font-size:11px;background:#22C55E22;color:#22C55E;padding:3px 10px;border-radius:20px;flex-shrink:0;">✅ Maintenant</div>
+        </div>
+        <div id="p1" style="display:none;background:#1E1E1E;border:1px solid #2A2A2A;border-top:none;border-radius:0 0 10px 10px;padding:12px 14px;">
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Sem. 1–2: Course 1 min / Marche 2 min</span><span style="font-size:12px;font-weight:700;color:#22C55E;">× 8 reps</span></div>
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Sem. 3–4: Course 2 min / Marche 1 min</span><span style="font-size:12px;font-weight:700;color:#22C55E;">× 8 reps</span></div>
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Sem. 5–8: Course 5 min / Marche 1 min</span><span style="font-size:12px;font-weight:700;color:#22C55E;">× 5 reps</span></div>
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Sem. 9–12: Course continue</span><span style="font-size:12px;font-weight:700;color:#22C55E;">20 → 30 min</span></div>
+          </div>
+          <div style="background:#1A2A1A;border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+            <div style="font-size:11px;font-weight:700;color:#22C55E;margin-bottom:4px;">🎯 Objectif fin de phase</div>
+            <div style="font-size:11px;color:#86efac;">Courir 30 min sans arrêt à rythme confortable</div>
+          </div>
+          <div style="background:#1E1E2E;border-radius:8px;padding:10px 12px;">
+            <div style="font-size:11px;font-weight:700;color:#818cf8;margin-bottom:6px;">💡 Key Notes</div>
+            <div style="font-size:11px;color:#aaa;line-height:1.7;">
+              • <b style="color:#c4b5fd;">Règle 80/20:</b> 80% à basse intensité — tu dois pouvoir parler pendant la course<br>
+              • <b style="color:#c4b5fd;">Règle 10%:</b> Jamais augmenter le volume de plus de 10%/semaine<br>
+              • <b style="color:#c4b5fd;">Chaussures:</b> Investis dans des souliers de course adaptés (Running Room)<br>
+              • <b style="color:#c4b5fd;">Jamais 2 jours consécutifs</b> de course en phase débutant<br>
+              • <b style="color:#c4b5fd;">Pec blessé:</b> Aucun impact sur la course — continue le programme
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 2 -->
+      <div style="margin-bottom:10px;">
+        <div onclick="togglePhase('p2')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:#222;border-radius:10px;padding:12px 14px;">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#fff;">Phase 2 — Endurance</div>
+            <div style="font-size:11px;color:#666;margin-top:2px;">Mois 4–6 · 30 min → 60 min continu</div>
+          </div>
+          <div style="font-size:11px;background:#EAB30822;color:#EAB308;padding:3px 10px;border-radius:20px;flex-shrink:0;">Mois 4</div>
+        </div>
+        <div id="p2" style="display:none;background:#1E1E1E;border:1px solid #2A2A2A;border-top:none;border-radius:0 0 10px 10px;padding:12px 14px;">
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Sem. 13–16: 3 courses/semaine</span><span style="font-size:12px;font-weight:700;color:#EAB308;">30–35 min</span></div>
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Sem. 17–20: 2 courtes + 1 longue</span><span style="font-size:12px;font-weight:700;color:#EAB308;">35 + 45 min</span></div>
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Sem. 21–24: 2 courtes + 1 longue</span><span style="font-size:12px;font-weight:700;color:#EAB308;">40 + 55–60 min</span></div>
+          </div>
+          <div style="background:#2A2010;border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+            <div style="font-size:11px;font-weight:700;color:#EAB308;margin-bottom:4px;">🎯 Objectif fin de phase</div>
+            <div style="font-size:11px;color:#fde68a;">Courir 60 min continu · ~8–9 km</div>
+          </div>
+          <div style="background:#1E1E2E;border-radius:8px;padding:10px 12px;">
+            <div style="font-size:11px;font-weight:700;color:#818cf8;margin-bottom:6px;">💡 Key Notes</div>
+            <div style="font-size:11px;color:#aaa;line-height:1.7;">
+              • <b style="color:#c4b5fd;">Commencer le vélo:</b> Acheter un vélo de route ou s'abonner à Zwift (indoor)<br>
+              • <b style="color:#c4b5fd;">Sortie longue = Zone 2 obligatoire:</b> rythme où tu peux parler en phrases complètes<br>
+              • <b style="color:#c4b5fd;">Nutrition course:</b> Au-delà de 45 min, apporter de l'eau + électrolytes (citron + sel)<br>
+              • <b style="color:#c4b5fd;">Calories:</b> Remonter à ~2,400 cal les jours de longue sortie<br>
+              • <b style="color:#c4b5fd;">S'inscrire:</b> Cours de natation au YMCA ou piscine municipale ce mois-ci
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 3 -->
+      <div style="margin-bottom:10px;">
+        <div onclick="togglePhase('p3')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:#222;border-radius:10px;padding:12px 14px;">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#fff;">Phase 3 — Triathlon Build</div>
+            <div style="font-size:11px;color:#666;margin-top:2px;">Mois 7–10 · Vélo + Nage + Course</div>
+          </div>
+          <div style="font-size:11px;background:#3B82F622;color:#3B82F6;padding:3px 10px;border-radius:20px;flex-shrink:0;">Mois 7</div>
+        </div>
+        <div id="p3" style="display:none;background:#1E1E1E;border:1px solid #2A2A2A;border-top:none;border-radius:0 0 10px 10px;padding:12px 14px;">
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Natation: 2x/semaine débutant</span><span style="font-size:12px;font-weight:700;color:#3B82F6;">500m → 1km</span></div>
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Vélo: 2x/semaine progressif</span><span style="font-size:12px;font-weight:700;color:#3B82F6;">30 → 60 km</span></div>
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Course: 1 courte + 1 longue</span><span style="font-size:12px;font-weight:700;color:#3B82F6;">45 + 70–80 min</span></div>
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Gym: réduit à 3x/semaine</span><span style="font-size:12px;font-weight:700;color:#3B82F6;">maintenance</span></div>
+          </div>
+          <div style="background:#0A1A2A;border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+            <div style="font-size:11px;font-weight:700;color:#3B82F6;margin-bottom:4px;">🎯 Objectif fin de phase</div>
+            <div style="font-size:11px;color:#93c5fd;">Nager 1 km · Vélo 60 km · Courir 15 km</div>
+          </div>
+          <div style="background:#1E1E2E;border-radius:8px;padding:10px 12px;">
+            <div style="font-size:11px;font-weight:700;color:#818cf8;margin-bottom:6px;">💡 Key Notes</div>
+            <div style="font-size:11px;color:#aaa;line-height:1.7;">
+              • <b style="color:#c4b5fd;">Brick workouts:</b> Commencer à enchaîner vélo → course (15 min vélo + 10 min course)<br>
+              • <b style="color:#c4b5fd;">S'inscrire officiellement</b> au demi-Ironman 70.3 pour avoir la date cible<br>
+              • <b style="color:#c4b5fd;">Calories:</b> Monter à ~2,600–2,800 cal les jours de double entraînement<br>
+              • <b style="color:#c4b5fd;">Protéines:</b> Maintenir 230g/jour malgré le volume accru<br>
+              • <b style="color:#c4b5fd;">Sommeil:</b> Minimum 8h — c'est pendant le sommeil que tu t'adaptes au volume tri
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 4 -->
+      <div>
+        <div onclick="togglePhase('p4')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:#222;border-radius:10px;padding:12px 14px;">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#fff;">Phase 4 — Peak & Race Prep</div>
+            <div style="font-size:11px;color:#666;margin-top:2px;">Mois 11–14 · Simulation race + Taper</div>
+          </div>
+          <div style="font-size:11px;background:#EC489922;color:#EC4899;padding:3px 10px;border-radius:20px;flex-shrink:0;">Mois 11</div>
+        </div>
+        <div id="p4" style="display:none;background:#1E1E1E;border:1px solid #2A2A2A;border-top:none;border-radius:0 0 10px 10px;padding:12px 14px;">
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Sem. 45–50: Brick workouts complets</span><span style="font-size:12px;font-weight:700;color:#EC4899;">Vélo → Course</span></div>
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Sem. 51–54: Volume maximum</span><span style="font-size:12px;font-weight:700;color:#EC4899;">Simulations race</span></div>
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Sem. 55–56: Taper</span><span style="font-size:12px;font-weight:700;color:#EC4899;">Volume -40%</span></div>
+            <div style="display:flex;justify-content:space-between;background:#252525;border-radius:8px;padding:8px 12px;"><span style="font-size:12px;color:#ccc;">Semaine race</span><span style="font-size:12px;font-weight:700;color:#EC4899;">Repos + nutrition</span></div>
+          </div>
+          <div style="background:#2A0A1A;border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+            <div style="font-size:11px;font-weight:700;color:#EC4899;margin-bottom:4px;">🎯 Objectif final</div>
+            <div style="font-size:11px;color:#fbcfe8;">Terminer le demi-Ironman 70.3 🏁 Mi-juin 2027</div>
+          </div>
+          <div style="background:#1E1E2E;border-radius:8px;padding:10px 12px;">
+            <div style="font-size:11px;font-weight:700;color:#818cf8;margin-bottom:6px;">💡 Key Notes</div>
+            <div style="font-size:11px;color:#aaa;line-height:1.7;">
+              • <b style="color:#c4b5fd;">Taper = pas de panique:</b> Réduire le volume de 40% les 2 dernières semaines — normal de se sentir lourd<br>
+              • <b style="color:#c4b5fd;">Race week nutrition:</b> Augmenter les glucides à ~250g/jour pour charger le glycogène<br>
+              • <b style="color:#c4b5fd;">La veille de la race:</b> Repas riche en glucides simples, pas de nouveaux aliments<br>
+              • <b style="color:#c4b5fd;">Matin de la race:</b> Manger 2-3h avant le départ — oatmeal + banana + whey<br>
+              • <b style="color:#c4b5fd;">Pendant la race:</b> Gels énergétiques toutes les 45 min sur le vélo et la course<br>
+              • <b style="color:#c4b5fd;">Objectif réaliste:</b> Finisher en ~6-7h pour un premier 70.3 c'est excellent
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- NEXT STEPS -->
+    <div style="background:#1A2A1A;border:1px solid #2A3E2A;border-radius:16px;padding:16px 18px;margin-bottom:16px;">
+      <div style="font-size:11px;letter-spacing:0.12em;color:#4ade80;text-transform:uppercase;margin-bottom:12px;">🎯 Prochaines Étapes</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:10px;align-items:center;background:#1E2E1E;border-radius:10px;padding:10px 12px;"><span style="font-size:16px;">1️⃣</span><div style="font-size:12px;color:#aaa;"><b style="color:#86efac;">Maintenant:</b> Commencer Phase 1 course + soigner le pec</div></div>
+        <div style="display:flex;gap:10px;align-items:center;background:#1E2E1E;border-radius:10px;padding:10px 12px;"><span style="font-size:16px;">2️⃣</span><div style="font-size:12px;color:#aaa;"><b style="color:#86efac;">Mois 3:</b> Acheter un vélo de route ou s'abonner à Zwift</div></div>
+        <div style="display:flex;gap:10px;align-items:center;background:#1E2E1E;border-radius:10px;padding:10px 12px;"><span style="font-size:16px;">3️⃣</span><div style="font-size:12px;color:#aaa;"><b style="color:#86efac;">Mois 4:</b> S'inscrire à des cours de natation (YMCA ou piscine municipale)</div></div>
+        <div style="display:flex;gap:10px;align-items:center;background:#1E2E1E;border-radius:10px;padding:10px 12px;"><span style="font-size:16px;">4️⃣</span><div style="font-size:12px;color:#aaa;"><b style="color:#86efac;">Mois 6:</b> S'inscrire officiellement au demi-Ironman 70.3</div></div>
+        <div style="display:flex;gap:10px;align-items:center;background:#1E2E1E;border-radius:10px;padding:10px 12px;"><span style="font-size:16px;">5️⃣</span><div style="font-size:12px;color:#aaa;"><b style="color:#86efac;">Mois 8:</b> Faire un sprint triathlon test (750m / 20km / 5km)</div></div>
+      </div>
+    </div>
+
+    <!-- RUNNING RULES -->
+    <div style="background:#1A1A2E;border:1px solid #2A2A4E;border-radius:16px;padding:16px 18px;margin-bottom:16px;">
+      <div style="font-size:11px;letter-spacing:0.12em;color:#6366f1;text-transform:uppercase;margin-bottom:12px;">💡 Règles d'Or — Course Débutant</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="font-size:16px;flex-shrink:0;">🐢</span><div style="font-size:12px;color:#aaa;line-height:1.5;"><b style="color:#818cf8;">Règle 80/20:</b> 80% de tes courses à basse intensité. Tu dois pouvoir parler en phrases complètes.</div></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="font-size:16px;flex-shrink:0;">📈</span><div style="font-size:12px;color:#aaa;line-height:1.5;"><b style="color:#818cf8;">Règle 10%:</b> N'augmente jamais ton volume hebdomadaire de plus de 10% par semaine.</div></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="font-size:16px;flex-shrink:0;">👟</span><div style="font-size:12px;color:#aaa;line-height:1.5;"><b style="color:#818cf8;">Bonnes chaussures:</b> Souliers adaptés à ta foulée — magasin spécialisé comme Running Room.</div></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="font-size:16px;flex-shrink:0;">💧</span><div style="font-size:12px;color:#aaa;line-height:1.5;"><b style="color:#818cf8;">Hydratation:</b> 500ml d'eau 30 min avant. Au-delà de 45 min, apporter eau + citron + sel.</div></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><span style="font-size:16px;flex-shrink:0;">😴</span><div style="font-size:12px;color:#aaa;line-height:1.5;"><b style="color:#818cf8;">Récupération:</b> Jamais 2 jours consécutifs de course en Phase 1. Le repos = progression.</div></div>
+      </div>
+    </div>
+
+    <!-- END TRAINING -->
+  </div>
+
+  <div class="footer" style="margin-top:16px;padding-bottom:32px;">📊 ~2,200 cal/jour · Objectif 225 lbs en 4 mois · 🏁 Half-Ironman Été 2027</div>
+
+  <script>
+    // ── CHART STATE ──
+    let chartDay = 'lundi';
+    let chartMetric = 'weight';
+
+    function setChartDay(day) {
+      chartDay = day;
+      Object.keys(DAYS_T).forEach(d => {
+        const btn = document.getElementById('ctab-' + d);
+        if (!btn) return;
+        const isActive = d === day;
+        btn.style.border = isActive ? '1px solid ' + DAYS_T[d].color : '1px solid #333';
+        btn.style.background = isActive ? DAYS_T[d].color + '22' : '#1A1A1A';
+        btn.style.color = isActive ? DAYS_T[d].color : '#666';
+      });
+      populateExerciseDropdown();
+      renderChart();
+    }
+
+    function setChartMetric(metric) {
+      chartMetric = metric;
+      ['weight','reps','volume'].forEach(m => {
+        const btn = document.getElementById('cmet-' + m);
+        if (!btn) return;
+        const isActive = m === metric;
+        btn.style.border = isActive ? '1px solid #3B82F6' : '1px solid #333';
+        btn.style.background = isActive ? '#3B82F622' : '#1A1A1A';
+        btn.style.color = isActive ? '#3B82F6' : '#666';
+      });
+      renderChart();
+    }
+
+    function populateExerciseDropdown() {
+      const sel = document.getElementById('chartExercise');
+      if (!sel) return;
+      const exList = DAYS_T[chartDay] ? DAYS_T[chartDay].exercises : [];
+      sel.innerHTML = exList.map((ex, i) => `<option value="${i}">${ex}</option>`).join('');
+    }
+
+    function getChartData() {
+      const sel = document.getElementById('chartExercise');
+      if (!sel || sel.value === '') return [];
+      const exIdx = parseInt(sel.value);
+      if (isNaN(exIdx)) return [];
+      const points = [];
+      for (let w = 1; w <= 52; w++) {
+        const key = 'w' + w + '_' + chartDay;
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          const ex = parsed[exIdx];
+          if (!ex) continue;
+          const weight = parseFloat(ex.weight) || 0;
+          const reps = parseFloat(ex.reps) || 0;
+          let val = chartMetric === 'weight' ? weight : chartMetric === 'reps' ? reps : weight * reps;
+          if (val > 0) points.push({ week: w, val });
+        } catch(e) { continue; }
+      }
+      return points;
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById('progressChart');
+      const emptyMsg = document.getElementById('chartEmpty');
+      const statsDiv = document.getElementById('chartStats');
+      if (!canvas || !emptyMsg || !statsDiv) return;
+
+      let points = [];
+      try { points = getChartData(); } catch(e) { points = []; }
+
+      const color = (DAYS_T[chartDay] && DAYS_T[chartDay].color) ? DAYS_T[chartDay].color : '#F97316';
+
+      if (points.length < 2) {
+        emptyMsg.style.display = 'flex';
+        canvas.style.display = 'none';
+        statsDiv.innerHTML = '';
+        return;
+      }
+
+      emptyMsg.style.display = 'none';
+      canvas.style.display = 'block';
+
+      const container = canvas.parentElement;
+      const W = Math.max(container.clientWidth - 44, 100);
+      const H = Math.max(container.clientHeight - 40, 80);
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, W, H);
+
+      const vals = points.map(p => p.val);
+      const minVal = Math.min(...vals) * 0.9;
+      const maxVal = Math.max(...vals) * 1.05;
+      const weeks = points.map(p => p.week);
+      const minWeek = Math.min(...weeks);
+      const maxWeek = Math.max(...weeks);
+      const wRange = maxWeek - minWeek || 1;
+      const vRange = maxVal - minVal || 1;
+
+      const toX = w => ((w - minWeek) / wRange) * (W - 20) + 10;
+      const toY = v => H - ((v - minVal) / vRange) * (H - 10) - 5;
+
+      // Grid lines
+      ctx.strokeStyle = '#2A2A2A';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = (H / 4) * i;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        const label = (maxVal - (vRange / 4) * i).toFixed(0);
+        ctx.fillStyle = '#555'; ctx.font = '9px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(label, -2, y + 3);
+      }
+
+      // Gradient fill
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, color + '44');
+      grad.addColorStop(1, color + '00');
+      ctx.beginPath();
+      ctx.moveTo(toX(points[0].week), toY(points[0].val));
+      points.forEach(p => ctx.lineTo(toX(p.week), toY(p.val)));
+      ctx.lineTo(toX(points[points.length-1].week), H);
+      ctx.lineTo(toX(points[0].week), H);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Line
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      points.forEach((p, i) => {
+        i === 0 ? ctx.moveTo(toX(p.week), toY(p.val)) : ctx.lineTo(toX(p.week), toY(p.val));
+      });
+      ctx.stroke();
+
+      // Dots + labels
+      const maxV = Math.max(...vals);
+      points.forEach((p, i) => {
+        const x = toX(p.week), y = toY(p.val);
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = color; ctx.fill();
+        ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#555'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('S' + p.week, x, H + 14);
+        if (i === 0 || i === points.length - 1 || p.val === maxV) {
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif';
+          ctx.fillText(p.val.toFixed(0), x, y - 8);
+        }
+      });
+
+      // Stats
+      const first = points[0].val, last = points[points.length-1].val;
+      const diff = last - first;
+      const pct = first > 0 ? ((diff / first) * 100).toFixed(1) : '0.0';
+      const arrow = diff >= 0 ? '↑' : '↓';
+      const diffColor = diff >= 0 ? '#22C55E' : '#EF4444';
+      const metricLabel = chartMetric === 'weight' ? 'lbs/kg' : chartMetric === 'reps' ? 'reps' : 'vol';
+      statsDiv.innerHTML = `
+        <div style="flex:1;background:#222;border-radius:10px;padding:8px 12px;text-align:center;">
+          <div style="font-size:10px;color:#555;margin-bottom:2px;">Départ</div>
+          <div style="font-size:15px;font-weight:800;color:#fff;">${first.toFixed(0)} <span style="font-size:10px;color:#666;">${metricLabel}</span></div>
+        </div>
+        <div style="flex:1;background:#222;border-radius:10px;padding:8px 12px;text-align:center;">
+          <div style="font-size:10px;color:#555;margin-bottom:2px;">Actuel</div>
+          <div style="font-size:15px;font-weight:800;color:#fff;">${last.toFixed(0)} <span style="font-size:10px;color:#666;">${metricLabel}</span></div>
+        </div>
+        <div style="flex:1;background:#222;border-radius:10px;padding:8px 12px;text-align:center;">
+          <div style="font-size:10px;color:#555;margin-bottom:2px;">Progression</div>
+          <div style="font-size:15px;font-weight:800;color:${diffColor};">${arrow} ${Math.abs(diff).toFixed(0)} <span style="font-size:10px;">(${pct}%)</span></div>
+        </div>`;
+    }
+
+    // Init tracker + chart
+    selectDay('lundi');
+    renderHistory();
+    setChartDay('lundi');
+    populateExerciseDropdown();
+    renderChart();
+  </script>
+
+</body>
+</html>
